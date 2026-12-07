@@ -4,6 +4,11 @@
 // Mengembalikan true bila berhasil. Kegagalan TIDAK boleh menggagalkan pendaftaran.
 require_once __DIR__ . '/../config.php';
 
+// True bila alamat Apps Script sudah diisi di config.php
+function sheets_aktif(): bool {
+    return SHEETS_URL !== '';
+}
+
 function kirimKeSheets(array $data): bool {
     if (SHEETS_URL === '') return false;          // belum dikonfigurasi
     $data['token'] = SHEETS_TOKEN;                // kunci agar tidak sembarang orang bisa menulis

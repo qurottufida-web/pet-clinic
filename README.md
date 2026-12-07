@@ -10,6 +10,21 @@ sesuai dengan makna konten**.
 ![Tampilan laptop](docs/tampilan-laptop.png)
 *Gambar 1. Tampilan halaman di laptop (ganti dengan screenshot milikmu sendiri).*
 
+## Panel admin versi 2 (baru)
+
+Buka `/admin/login.php`. Fitur:
+
+- **Dashboard**: jadwal hari ini, janji perlu konfirmasi, omset bulan ini beserta tren, grafik omset, layanan terlaris.
+- **Lonceng notifikasi**: jadwal yang sudah dekat, pengingat besok yang belum dikirim, hewan titipan yang dijemput, janji lewat tanggal, janji baru. Dihitung dari data dan diperbarui tiap menit.
+- **Janji temu**: cari dan filter, tambah janji manual (pelanggan datang langsung), detail, catatan admin, pesan WhatsApp siap kirim.
+- **Jadwal** mingguan dan **Pengingat** H-1 lewat WhatsApp (otomatis ditandai terkirim).
+- **Omset**: tagihan per janji (item harga, diskon, metode bayar), laporan per periode, unduh CSV, struk cetak.
+- **Layanan dan harga**: ubah daftar harga, langsung tampil di website dan di tagihan.
+- **Pengaturan**: status Spreadsheet, kirim ulang data, ganti password.
+
+Database lama diperbarui otomatis saat admin login (kolom pembayaran dan tabel `janji_item`). Bila gagal, impor `migrasi_v2.sql`.
+Bila memakai Apps Script, tempel ulang isi `apps-script/Code.gs` lalu Deploy > Kelola deployment > versi baru.
+
 ## Struktur proyek
 
 ```text

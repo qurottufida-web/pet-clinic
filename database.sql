@@ -46,9 +46,28 @@ CREATE TABLE IF NOT EXISTS janji (
   status         ENUM('baru','dikonfirmasi','selesai','batal') NOT NULL DEFAULT 'baru',
   dikirim_sheets TINYINT(1)   NOT NULL DEFAULT 0,
   dibuat_pada    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  -- Kolom pembayaran dan pengingat (dipakai panel admin untuk omset dan notifikasi)
+  total             INT UNSIGNED NULL,                  -- total yang dibayar (setelah diskon)
+  diskon            INT UNSIGNED NOT NULL DEFAULT 0,
+  metode_bayar      VARCHAR(20)  NULL,
+  dibayar_pada      DATETIME     NULL,
+  pengingat_dikirim TINYINT(1)   NOT NULL DEFAULT 0,    -- 1 = pengingat H-1 sudah dikirim
+  catatan_admin     VARCHAR(255) NULL,
   FOREIGN KEY (layanan_id) REFERENCES layanan(id),
   INDEX idx_tanggal_jam (tanggal, jam),
-  INDEX idx_status (status)
+  INDEX idx_status (status),
+  INDEX idx_bayar (dibayar_pada)
+);
+
+-- Rincian tagihan per janji (salinan nama dan harga saat dibayar, jadi aman bila harga layanan berubah)
+CREATE TABLE IF NOT EXISTS janji_item (
+  id        INT AUTO_INCREMENT PRIMARY KEY,
+  janji_id  INT          NOT NULL,
+  nama_item VARCHAR(80)  NOT NULL,
+  harga     INT UNSIGNED NOT NULL,
+  qty       SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+  FOREIGN KEY (janji_id) REFERENCES janji(id) ON DELETE CASCADE,
+  INDEX idx_janji (janji_id)
 );
 
 -- Data awal. Login admin: username "admin", password "admin123" (SEGERA GANTI, lihat README)
