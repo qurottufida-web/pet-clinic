@@ -35,7 +35,6 @@ mochi-pet-php/
 │   ├── riwayat-proses.md    # Catatan tahapan pengerjaan dan commit
 │   ├── uji-pengguna.md      # Catatan pengujian dengan 3 penguji
 │   └── CEKLIS-WEB02.md      # Ceklis mandiri standar bukti C1
-├── BELAJAR.md               # Catatan pembelajaran struktur semantik dan kode
 └── README.md                # Dokumen bukti karya C1 ini
 ```
 
