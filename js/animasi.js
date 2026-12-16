@@ -16,3 +16,11 @@ if ("IntersectionObserver" in window) {
   // Browser lama: langsung tampilkan
   daftarReveal.forEach(function (el) { el.classList.add("tampil"); });
 }
+
+// Header mendapat bayangan halus setelah halaman di-scroll (class .menggulung, gayanya di css/style.css)
+const kepalaHalaman = document.querySelector(".kepala");
+if (kepalaHalaman) {
+  const aturBayangan = function () { kepalaHalaman.classList.toggle("menggulung", window.scrollY > 8); };
+  window.addEventListener("scroll", aturBayangan, { passive: true });
+  aturBayangan();
+}

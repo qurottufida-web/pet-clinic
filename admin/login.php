@@ -1,6 +1,5 @@
 <?php
 require_once __DIR__ . '/../includes/fungsi.php';
-require_once __DIR__ . '/../includes/maskot.php';
 
 if (!empty($_SESSION['admin_id'])) { header('Location: index.php'); exit; }
 
@@ -25,41 +24,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 $judul = 'Masuk';
-$bodyClass = 'admin admin-login';
+$kelasBody = 'halaman-login';
 include __DIR__ . '/_atas.php';
 ?>
   <main class="login">
-    <section class="login-visual">
-      <?= maskot_svg('maskot-login') ?>
+    <!-- Panel kiri: identitas (di HP menjadi strip kecil di atas) -->
+    <section class="login-hias" aria-hidden="true">
+      <span class="gelembung gelembung-1"></span><span class="gelembung gelembung-2"></span>
+      <?= maskot_svg('login-maskot') ?>
       <h2>Mochi Pet Clinic</h2>
-      <p>Janji temu, jadwal, pengingat, dan omset klinik dalam satu panel.</p>
+      <p>Janji temu, jadwal, dan pantauan klinik dalam satu panel.</p>
     </section>
 
+    <!-- Panel kanan: formulir masuk -->
     <section class="login-form">
-      <div class="login-kartu">
-        <span class="logo"><svg class="ikon"><use href="#i-paw"/></svg></span>
+      <div class="login-isi">
+        <span class="logo logo-besar"><svg class="ikon"><use href="#i-paw"/></svg></span>
         <h1>Masuk ke panel admin</h1>
         <p class="sub">Gunakan akun pengelola klinik.</p>
-        <?php if ($pesan): ?><p class="pesan-form" role="alert"><svg class="ikon"><use href="#i-awas"/></svg><span><?= e($pesan) ?></span></p><?php endif; ?>
-        <form method="post">
+        <?php if ($pesan): ?><p class="alert-error" role="alert"><?= e($pesan) ?></p><?php endif; ?>
+        <form method="post" id="form-login">
           <?= csrf_field() ?>
-          <div class="fld">
+          <div class="baris">
             <label for="username">Username</label>
             <div class="kolom"><svg class="ikon"><use href="#i-user"/></svg>
-              <input type="text" id="username" name="username" autocomplete="username" value="<?= e($_POST['username'] ?? '') ?>" required autofocus></div>
+              <input type="text" id="username" name="username" autocomplete="username" required autofocus></div>
           </div>
-          <div class="fld">
+          <div class="baris">
             <label for="password">Password</label>
             <div class="kolom"><svg class="ikon"><use href="#i-kunci"/></svg>
-              <input type="password" id="password" name="password" data-sandi autocomplete="current-password" required></div>
-            <label class="tampil-sandi"><input type="checkbox" id="tampil-sandi"> Tampilkan password</label>
+              <input type="password" id="password" name="password" autocomplete="current-password" required></div>
           </div>
-          <button type="submit" class="btn">Masuk</button>
+          <label class="centang"><input type="checkbox" id="lihat-password"> Tampilkan password</label>
+          <button type="submit" class="tombol" id="tombol-masuk"><span class="putar" aria-hidden="true"></span><span class="teks-tombol">Masuk</span></button>
         </form>
-        <a class="kembali" href="../index.php">Kembali ke website</a>
+        <a class="tautan-balik" href="../index.php">Kembali ke website</a>
       </div>
     </section>
   </main>
-  <script src="../js/admin.js"></script>
+  <script src="../js/login.js"></script>
 </body>
 </html>

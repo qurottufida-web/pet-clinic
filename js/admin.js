@@ -1,338 +1,285 @@
-// ===== JavaScript panel admin Mochi Pet Clinic =====
-// Tanpa library. Tiap bagian berdiri sendiri dan hanya aktif bila elemennya ada di halaman.
-(function () {
-  "use strict";
+// ===== js/admin.js : dashboard admin Mochi Pet Clinic (WEB-03) =====
+// C1 Interaksi : klik chip status / mengetik pencarian / ganti status mengubah tampilan tanpa reload
+// C3 Data      : daftar diambil dari api/janji_daftar.php, status diubah lewat api/janji_status.php,
+//                hapus lewat api/janji_hapus.php (semuanya Fetch API + JSON, data nyata dari MySQL)
+// C4 Keadaan   : loading (skeleton), kosong, error (+ coba lagi), dan umpan balik toast
 
-  function $(s, r) { return (r || document).querySelector(s); }
-  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
-  function rupiah(n) { return "Rp " + Math.round(n).toLocaleString("id-ID"); }
-  function simpanLokal(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* diabaikan */ } }
-  function bacaLokal(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+const area = document.getElementById("daftar-janji");
+const kolomCari = document.getElementById("cari");
+const chipChip = Array.from(document.querySelectorAll(".chip[data-status]"));
+const tokenCsrf = document.querySelector('meta[name="csrf-token"]').content;
+const kurangGerak = MochiUI.kurangGerak;
+const pakaiSheets = JSON.parse(document.getElementById("data-janji-form").textContent).sheets;   // kolom Sheets hanya bila sudah diatur
 
-  // ---------------------------------------------------------------- 1. Menu samping (laci di HP)
-  var side = $("#side");
-  var scrim = $("#scrim");
-  var tombolMenu = $("#tombol-menu");
+let filterStatus = "";      // keadaan filter disimpan di variabel ini, lalu ditampilkan lewat chip
+let kataCari = "";
+let nomorPermintaan = 0;    // untuk mengabaikan balasan lama bila pengguna sudah mengubah filter lagi
+let kontrolPermintaan = null;
+let adaTabel = false;
 
-  function aturLaci(buka) {
-    if (!side || !tombolMenu) return;
-    side.classList.toggle("buka", buka);
-    if (scrim) scrim.hidden = !buka;
-    tombolMenu.setAttribute("aria-expanded", buka ? "true" : "false");
-    tombolMenu.setAttribute("aria-label", buka ? "Tutup menu" : "Buka menu");
-    document.body.style.overflow = buka ? "hidden" : "";
+// Pembantu bersama (el, ikon, huruf, toast, hitung, setBadge) ada di js/shell.js
+const { el, ikon, huruf, toast, hitung, setBadge } = MochiUI;
+
+// ---- Angka ringkasan: berubah halus ke nilai baru, dan lencana lonceng ikut diperbarui ----
+function isiStatistik(s) {
+  Object.keys(s).forEach(function (k) {
+    const node = document.querySelector('[data-stat="' + k + '"]');
+    if (node) hitung(node, s[k]);
+  });
+  if (typeof s.baru === "number") setBadge(s.baru);
+}
+
+// ===== Keadaan area daftar (C4) =====
+function setArea(isi, memuat) {
+  area.setAttribute("aria-busy", memuat ? "true" : "false");
+  area.replaceChildren(isi);
+  area.classList.remove("sedang-memuat");
+}
+
+// Keadaan: memuat. Kerangka (skeleton) bentuknya meniru baris tabel supaya halaman tidak "loncat".
+function tampilLoading() {
+  area.setAttribute("aria-busy", "true");
+  if (adaTabel) { area.classList.add("sedang-memuat"); return; }   // tabel lama tetap tampak redup selama menunggu
+  const rangka = el("div", { kelas: "skeleton", role: "status", "aria-label": "Memuat daftar janji" });
+  for (let i = 0; i < 5; i++) {
+    rangka.append(el("div", { kelas: "skeleton-baris" }, [
+      el("span", { kelas: "skeleton-blok lebar" }), el("span", { kelas: "skeleton-blok" }),
+      el("span", { kelas: "skeleton-blok" }), el("span", { kelas: "skeleton-blok pendek" }),
+    ]));
   }
-  if (tombolMenu) {
-    tombolMenu.addEventListener("click", function () { aturLaci(!side.classList.contains("buka")); });
-    if (scrim) scrim.addEventListener("click", function () { aturLaci(false); });
-    $$("a", side).forEach(function (a) { a.addEventListener("click", function () { aturLaci(false); }); });
-    window.addEventListener("resize", function () { if (window.innerWidth >= 1024) aturLaci(false); });
-  }
+  rangka.append(el("span", { kelas: "sr-saja", teks: "Memuat daftar janji…" }));
+  setArea(rangka, true);
+}
 
-  // ---------------------------------------------------------------- 2. Jam dan tanggal WIB
-  var elTgl = $("#jam-tgl");
-  var elJam = $("#jam-waktu");
-  if (elJam && window.Intl && Intl.DateTimeFormat) {
-    var fmtTgl = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", weekday: "short", day: "2-digit", month: "short", year: "numeric" });
-    var fmtJam = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
-    var tik = function () {
-      var sekarang = new Date();
-      elJam.textContent = fmtJam.format(sekarang).replace(/\./g, ":");
-      if (elTgl) elTgl.textContent = fmtTgl.format(sekarang);
-    };
-    tik();
-    setInterval(tik, 1000);
+// Keadaan: kosong. Pesannya berbeda bila kosong karena filter atau memang belum ada data.
+function tampilKosong() {
+  adaTabel = false;
+  const difilter = filterStatus !== "" || kataCari !== "";
+  const kotak = el("div", { kelas: "keadaan keadaan-kosong" }, [
+    el("span", { kelas: "keadaan-ikon" }, [ikon("i-kotak")]),
+    el("h2", { teks: difilter ? "Tidak ada janji yang cocok" : "Belum ada janji masuk" }),
+    el("p", { teks: difilter ? "Coba kata kunci lain atau tampilkan semua status." : "Janji temu dari pemilik hewan akan muncul di sini." }),
+  ]);
+  if (difilter) {
+    const b = el("button", { type: "button", kelas: "tombol tombol-garis" }, [ikon("i-ulang"), document.createTextNode(" Hapus filter")]);
+    b.addEventListener("click", function () { kolomCari.value = ""; kataCari = ""; aturChip(""); muat(); });
+    kotak.append(b);
   }
+  setArea(kotak, false);
+}
 
-  // ---------------------------------------------------------------- 3. Toast
-  var areaToast = $("#toast-area");
-  function pasangToast(el) {
-    var tutup = function () {
-      el.classList.add("keluar");
-      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 300);
-    };
-    var btn = $(".toast-tutup", el);
-    if (btn) btn.addEventListener("click", tutup);
-    setTimeout(tutup, el.classList.contains("toast-error") ? 9000 : 5500);
+// Keadaan: error. Judul disesuaikan jenis masalahnya, dan ada tombol untuk mencoba lagi.
+function tampilGalat(err) {
+  adaTabel = false;
+  const judul = {
+    jaringan: "Tidak bisa terhubung ke server", timeout: "Server terlalu lama membalas",
+    server: "Server sedang bermasalah", "respons-tidak-valid": "Balasan server tidak dikenali", sesi: "Sesi admin berakhir",
+  }[err.jenis] || "Daftar janji gagal dimuat";
+  const kotak = el("div", { kelas: "keadaan keadaan-galat", role: "alert" }, [
+    el("span", { kelas: "keadaan-ikon" }, [ikon("i-awas")]),
+    el("h2", { teks: judul }),
+    el("p", { teks: err.message }),
+  ]);
+  if (err.jenis === "sesi") {
+    kotak.append(el("a", { kelas: "tombol", href: "login.php", teks: "Masuk lagi" }));
+  } else {
+    const b = el("button", { type: "button", kelas: "tombol" }, [ikon("i-ulang"), document.createTextNode(" Coba lagi")]);
+    b.addEventListener("click", function () { muat(); });
+    kotak.append(b);
   }
-  if (areaToast) $$(".toast", areaToast).forEach(pasangToast);
+  setArea(kotak, false);
+}
 
-  function tampilToast(pesan, tipe) {
-    if (!areaToast) return;
-    var el = document.createElement("div");
-    el.className = "toast toast-" + (tipe || "info");
-    el.setAttribute("role", "status");
-    var teks = document.createElement("span");
-    teks.textContent = pesan;
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "toast-tutup";
-    btn.setAttribute("aria-label", "Tutup");
-    btn.textContent = "\u00d7";
-    el.appendChild(teks);
-    el.appendChild(btn);
-    areaToast.appendChild(el);
-    pasangToast(el);
+// ===== Mengambil data dari server (C3) =====
+// Data: setiap perubahan filter meminta data baru ke server (bukan menyaring di browser), karena database
+// adalah sumber kebenaran. Permintaan lama dibatalkan (AbortController) supaya balasan yang terlambat
+// tidak menimpa hasil filter yang lebih baru.
+async function muat() {
+  if (kontrolPermintaan) kontrolPermintaan.abort();
+  kontrolPermintaan = new AbortController();
+  const nomor = ++nomorPermintaan;
+  tampilLoading();
+
+  const params = new URLSearchParams();
+  if (filterStatus) params.set("status", filterStatus);
+  if (kataCari) params.set("q", kataCari);
+  try {
+    const data = await MochiAPI.minta("../api/janji_daftar.php?" + params.toString(), { signal: kontrolPermintaan.signal });
+    if (nomor !== nomorPermintaan) return;
+    isiStatistik(data.statistik);
+    if (data.janji.length === 0) tampilKosong();
+    else tampilTabel(data.janji);
+  } catch (err) {
+    if (err.jenis === "dibatalkan" || nomor !== nomorPermintaan) return;
+    tampilGalat(err);
   }
+}
 
-  // ---------------------------------------------------------------- 4. Lonceng notifikasi
-  var tombolLonceng = $("#tombol-lonceng");
-  var panelNotif = $("#panel-notif");
-  var badge = $("#badge-notif");
-  var daftarNotif = $("#notif-daftar");
-  var wadahLonceng = tombolLonceng ? tombolLonceng.parentNode : null;
-  var judulAsli = document.title;
-  var jumlahTerakhir = badge && !badge.hidden ? (parseInt(badge.textContent, 10) || 0) : 0;
-  var notifBrowserAktif = function () {
-    return "Notification" in window && Notification.permission === "granted" && bacaLokal("mochi_notif") === "1";
+// ===== Tabel =====
+function tampilTabel(daftar) {
+  adaTabel = true;
+  const thead = el("thead", {}, [el("tr", {}, ["Kode", "Pemilik", "Hewan", "Layanan", "Jadwal", "Status", "Sheets", "Aksi"].filter(function (h) { return h !== "Sheets" || pakaiSheets; }).map(function (h) { return el("th", { teks: h }); }))]);
+  const tbody = el("tbody");
+  daftar.forEach(function (j, i) {
+    const baris = buatBaris(j);
+    baris.style.setProperty("--urutan", Math.min(i, 12));
+    tbody.append(baris);
+  });
+  const tabel = el("table", { kelas: "janji" }, [thead, tbody]);
+  const jumlah = el("p", { kelas: "jumlah-hasil", teks: daftar.length + " janji" + (daftar.length >= 200 ? " (200 terbaru)" : "") });
+  setArea(el("div", {}, [jumlah, el("div", { kelas: "gulir-x" }, [tabel])]), false);
+}
+
+function sel(label, anak) { return el("td", { "data-label": label }, anak); }
+function kecil(teks) { return el("small", { teks: teks }); }
+
+function buatBaris(j) {
+  const tr = el("tr", { "data-id": j.id });
+  const wa = el("a", { href: "https://wa.me/62" + encodeURIComponent(j.telepon.slice(1)), target: "_blank", rel: "noopener", teks: j.telepon });
+  const lencana = el("span", { kelas: "lencana status-" + j.status, teks: huruf(j.status) });
+  lencana.dataset.lencana = "";
+
+  const pilih = el("select", { "aria-label": "Ubah status " + j.kode });
+  ["baru", "dikonfirmasi", "selesai", "batal"].forEach(function (s) {
+    const o = el("option", { value: s, teks: huruf(s) });
+    if (s === j.status) o.selected = true;
+    pilih.append(o);
+  });
+  const simpan = el("button", { type: "button", kelas: "tombol-kecil" }, [el("span", { kelas: "teks-simpan", teks: "Simpan" })]);
+  const edit = el("button", { type: "button", kelas: "tombol-kecil tombol-lembut", "aria-label": "Edit " + j.kode, title: "Edit janji" }, [ikon("i-edit")]);
+  const hapus = el("button", { type: "button", kelas: "tombol-kecil tombol-bahaya", "aria-label": "Hapus " + j.kode, title: "Hapus janji" }, [ikon("i-hapus")]);
+
+  simpan.addEventListener("click", function () { ubahStatus(j, tr, pilih, simpan); });
+  // Edit: membuka formulir (js/janji-form.js); setelah tersimpan, daftar dimuat ulang dari server
+  edit.addEventListener("click", function () { MochiJanjiForm.ubah(j, function () { muat(); }); });
+  hapus.addEventListener("click", function () { mintaHapus(j, tr); });
+
+  tr.append(
+    sel("Kode", [document.createTextNode(j.kode)]),
+    sel("Pemilik", [el("span", {}, [document.createTextNode(j.nama_pemilik), el("small", {}, [wa])])]),
+    sel("Hewan", [el("span", {}, [document.createTextNode(j.nama_hewan), kecil(j.jenis_hewan + ", " + j.usia_label)])]),
+    sel("Layanan", [document.createTextNode(j.layanan)]),
+    sel("Jadwal", [el("span", {}, [document.createTextNode(j.tanggal_label + ", " + j.jam), j.perlu_ambil ? kecil("Kembali " + j.tanggal_ambil_label) : null])]),
+    sel("Status", [lencana]),
+    ...(pakaiSheets ? [sel("Sheets", [el("span", { kelas: j.dikirim_sheets ? "sheet-ok" : "sheet-gagal", teks: j.dikirim_sheets ? "Terkirim" : "Belum" })])] : []),
+    sel("Aksi", [el("div", { kelas: "aksi" }, [pilih, simpan, edit, hapus])])
+  );
+  return tr;
+}
+
+// Baris dihapus dari tampilan dengan animasi singkat; bila tabel jadi kosong, tampilkan keadaan kosong
+function lepasBaris(tr) {
+  const selesai = function () {
+    tr.remove();
+    if (!area.querySelector("tbody tr")) tampilKosong();
+    else {
+      const n = area.querySelectorAll("tbody tr").length;
+      const p = area.querySelector(".jumlah-hasil"); if (p) p.textContent = n + " janji";
+    }
   };
+  if (kurangGerak) return selesai();
+  tr.classList.add("keluar");
+  setTimeout(selesai, 350);
+}
 
-  function aturPanel(buka) {
-    if (!panelNotif) return;
-    panelNotif.hidden = !buka;
-    tombolLonceng.setAttribute("aria-expanded", buka ? "true" : "false");
-  }
-  function dering() {
-    if (!wadahLonceng) return;
-    wadahLonceng.classList.remove("berdering");
-    void wadahLonceng.offsetWidth;            // memulai ulang animasi
-    wadahLonceng.classList.add("berdering");
-  }
-  function buatItemNotif(n) {
-    var li = document.createElement("li");
-    var a = document.createElement("a");
-    a.className = "notif-item level-" + String(n.level).replace(/[^a-z]/g, "");
-    a.href = n.url;
-    var ik = document.createElement("span");
-    ik.className = "notif-ikon";
-    ik.innerHTML = '<svg class="ikon" aria-hidden="true"><use href="#' + String(n.ikon).replace(/[^a-z0-9\-]/gi, "") + '"/></svg>';
-    var teks = document.createElement("span");
-    teks.className = "notif-teks";
-    var j = document.createElement("strong");
-    j.textContent = n.judul;
-    var s = document.createElement("small");
-    s.textContent = n.sub;
-    teks.appendChild(j);
-    teks.appendChild(s);
-    a.appendChild(ik);
-    a.appendChild(teks);
-    li.appendChild(a);
-    return li;
-  }
-  function perbaruiTampilan(data) {
-    var jumlah = data.jumlah || 0;
-    if (badge) {
-      badge.hidden = jumlah === 0;
-      badge.textContent = jumlah > 99 ? "99+" : String(jumlah);
-    }
-    if (tombolLonceng) tombolLonceng.setAttribute("aria-label", "Notifikasi, " + jumlah + " perlu perhatian");
-    document.title = jumlah > 0 ? "(" + jumlah + ") " + judulAsli : judulAsli;
-    if (daftarNotif) {
-      daftarNotif.innerHTML = "";
-      if (!data.item || !data.item.length) {
-        var kosong = document.createElement("li");
-        kosong.className = "notif-kosong";
-        kosong.textContent = "Semua beres. Tidak ada yang perlu ditindak sekarang.";
-        daftarNotif.appendChild(kosong);
-      } else {
-        data.item.forEach(function (n) { daftarNotif.appendChild(buatItemNotif(n)); });
-      }
-    }
-  }
-  function ambilNotif(awal) {
-    if (!window.fetch) return;
-    fetch("notif.php", { credentials: "same-origin", headers: { Accept: "application/json" } })
-      .then(function (r) {
-        if (r.status === 401) { window.location.href = "login.php"; return null; }
-        return r.ok ? r.json() : null;
-      })
-      .then(function (data) {
-        if (!data) return;
-        var naik = data.jumlah > jumlahTerakhir;
-        perbaruiTampilan(data);
-        if (naik && !awal) {
-          dering();
-          var pertama = data.item && data.item[0];
-          if (panelNotif && panelNotif.hidden) tampilToast(pertama ? pertama.judul : "Ada notifikasi baru", "info");
-          if (pertama && notifBrowserAktif() && document.hidden) {
-            try { new Notification("Mochi Pet Clinic", { body: pertama.judul + ". " + pertama.sub }); } catch (e) { /* diabaikan */ }
-          }
-        }
-        jumlahTerakhir = data.jumlah;
-      })
-      .catch(function () { /* jaringan putus: coba lagi di putaran berikutnya */ });
-  }
+// ===== Mengubah status (C1 + C3) =====
+// Interaksi + Data: tampilan baris (lencana) baru berubah SETELAH server membalas sukses. Selama menunggu,
+// tombol dikunci dan memutar; bila gagal, pilihan dikembalikan ke status lama supaya layar jujur dengan database.
+async function ubahStatus(j, tr, pilih, tombol) {
+  const baru = pilih.value;
+  if (baru === j.status) { toast("Status tidak berubah.", "info"); return; }
 
-  if (tombolLonceng && panelNotif) {
-    tombolLonceng.addEventListener("click", function (e) {
-      e.stopPropagation();
-      var buka = panelNotif.hidden;
-      aturPanel(buka);
-      if (buka) ambilNotif(true);
-    });
-    document.addEventListener("click", function (e) {
-      if (!panelNotif.hidden && !wadahLonceng.contains(e.target)) aturPanel(false);
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !panelNotif.hidden) { aturPanel(false); tombolLonceng.focus(); }
-    });
-    if (jumlahTerakhir > 0) setTimeout(dering, 700);        // satu kali bunyi saat halaman dibuka
-    setInterval(function () { if (!document.hidden) ambilNotif(false); }, 60000);
-    document.addEventListener("visibilitychange", function () { if (!document.hidden) ambilNotif(false); });
+  tombol.disabled = true; pilih.disabled = true;
+  tombol.classList.add("memuat");
+  try {
+    const data = await MochiAPI.minta("../api/janji_status.php", { method: "POST", body: { id: j.id, status: baru }, csrf: tokenCsrf });
+    j.status = data.status;
+    const lencana = tr.querySelector("[data-lencana]");
+    lencana.className = "lencana status-" + j.status;
+    lencana.textContent = huruf(j.status);
+    tr.classList.remove("menyala"); void tr.offsetWidth; tr.classList.add("menyala");
+    isiStatistik(data.statistik);
+    // Baru selesai tetapi belum ada biaya: buka formulir supaya omset tercatat
+    if (j.status === "selesai" && !j.biaya) MochiJanjiForm.ubah(j, function () { muat(); });
+    toast("Status " + j.kode + " diubah menjadi " + j.status + ".", "sukses");
+    if (filterStatus !== "" && j.status !== filterStatus) setTimeout(function () { lepasBaris(tr); }, kurangGerak ? 0 : 700);
+  } catch (err) {
+    pilih.value = j.status;
+    if (err.jenis === "sesi") tampilGalat(err);
+    else if (err.jenis === "tidak-ditemukan") { toast(err.message, "galat"); muat(); }
+    else toast("Gagal mengubah status: " + err.message, "galat", { label: "Coba lagi", fn: function () { pilih.value = baru; ubahStatus(j, tr, pilih, tombol); } });
+  } finally {
+    tombol.disabled = false; pilih.disabled = false;
+    tombol.classList.remove("memuat");
   }
+}
 
-  // Tombol notifikasi browser
-  var tombolBrowser = $("#tombol-notif-browser");
-  if (tombolBrowser) {
-    if (!("Notification" in window)) {
-      tombolBrowser.parentNode.hidden = true;
-    } else {
-      var labelBrowser = $("span", tombolBrowser);
-      var segarkanLabel = function () {
-        if (Notification.permission === "denied") labelBrowser.textContent = "Notifikasi diblokir di pengaturan browser";
-        else labelBrowser.textContent = notifBrowserAktif() ? "Notifikasi browser aktif (klik untuk matikan)" : "Aktifkan notifikasi browser";
-      };
-      segarkanLabel();
-      tombolBrowser.addEventListener("click", function () {
-        if (notifBrowserAktif()) { simpanLokal("mochi_notif", "0"); segarkanLabel(); return; }
-        if (Notification.permission === "denied") return;
-        Notification.requestPermission().then(function (hasil) {
-          if (hasil === "granted") simpanLokal("mochi_notif", "1");
-          segarkanLabel();
-        });
-      });
-    }
+// ===== Menghapus (dengan dialog konfirmasi) =====
+const dialog = document.getElementById("dialog-hapus");
+let sasaranHapus = null;
+
+function mintaHapus(j, tr) {
+  sasaranHapus = { j: j, tr: tr };
+  document.getElementById("teks-hapus").textContent = "Janji " + j.kode + " atas nama " + j.nama_pemilik + " akan dihapus dan tidak bisa dikembalikan.";
+  if (typeof dialog.showModal === "function") dialog.showModal();
+  else if (window.confirm("Hapus janji " + j.kode + "? Data tidak bisa dikembalikan.")) lakukanHapus();   // browser lama
+}
+dialog.addEventListener("close", function () {
+  if (dialog.returnValue === "hapus") lakukanHapus();
+  dialog.returnValue = "";
+});
+
+async function lakukanHapus() {
+  const s = sasaranHapus; if (!s) return;
+  s.tr.classList.add("sedang-hapus");
+  try {
+    const data = await MochiAPI.minta("../api/janji_hapus.php", { method: "POST", body: { id: s.j.id }, csrf: tokenCsrf });
+    isiStatistik(data.statistik);
+    toast("Janji " + s.j.kode + " dihapus.", "sukses");
+    lepasBaris(s.tr);
+  } catch (err) {
+    s.tr.classList.remove("sedang-hapus");
+    if (err.jenis === "sesi") tampilGalat(err);
+    else if (err.jenis === "tidak-ditemukan") { toast(err.message, "galat"); muat(); }
+    else toast("Gagal menghapus: " + err.message, "galat", { label: "Coba lagi", fn: lakukanHapus });
   }
+}
 
-  // ---------------------------------------------------------------- 5. Dialog konfirmasi (pengganti confirm bawaan browser)
-  var dlg = $("#dlg-konfirmasi");
-  if (dlg) {
-    var dlgIsi = $("#dlg-isi");
-    var dlgJudul = $("#dlg-judul");
-    var dlgYa = $("#dlg-ya");
-    var formMenunggu = null;
-    var pengirimMenunggu = null;
-
-    document.addEventListener("submit", function (e) {
-      var form = e.target;
-      if (!form.matches || !form.matches("form[data-konfirmasi]")) return;
-      if (form.dataset.sudahYa === "1") { delete form.dataset.sudahYa; return; }
-      e.preventDefault();
-      formMenunggu = form;
-      pengirimMenunggu = e.submitter || null;
-      var pesan = form.dataset.konfirmasi;
-      if (typeof dlg.showModal !== "function") {
-        if (window.confirm(pesan)) { form.dataset.sudahYa = "1"; form.submit(); }
-        return;
-      }
-      dlgJudul.textContent = form.dataset.konfirmasiJudul || "Yakin?";
-      dlgIsi.textContent = pesan;
-      dlgYa.textContent = form.dataset.konfirmasiTombol || "Lanjutkan";
-      dlg.returnValue = "";
-      dlg.showModal();
-    }, true);
-
-    dlg.addEventListener("close", function () {
-      if (dlg.returnValue === "ya" && formMenunggu) {
-        formMenunggu.dataset.sudahYa = "1";
-        if (formMenunggu.requestSubmit) formMenunggu.requestSubmit(pengirimMenunggu || undefined);
-        else formMenunggu.submit();
-      }
-      formMenunggu = null;
-      pengirimMenunggu = null;
-    });
-  }
-
-  // ---------------------------------------------------------------- 6. Filter otomatis
-  $$("[data-auto]").forEach(function (el) {
-    el.addEventListener("change", function () { if (el.form) el.form.submit(); });
+// ===== Filter: chip status + pencarian (C1) =====
+function aturChip(status) {
+  filterStatus = status;
+  chipChip.forEach(function (c) {
+    const aktif = c.dataset.status === status;
+    c.classList.toggle("aktif", aktif);
+    c.setAttribute("aria-pressed", aktif);
   });
+}
+chipChip.forEach(function (c) {
+  c.addEventListener("click", function () { aturChip(c.dataset.status); muat(); });
+});
 
-  // ---------------------------------------------------------------- 7. Hitung tagihan
-  var formBayar = $("form[data-bayar]");
-  if (formBayar) {
-    var elSub = $("#bayar-sub", formBayar);
-    var elDis = $("#bayar-dis", formBayar);
-    var elTot = $("#bayar-tot", formBayar);
-    var inDiskon = $("#diskon", formBayar);
-    var tombolSimpan = $("[data-simpan-bayar]", formBayar);
-    var angka = function (v) { var n = parseInt(v, 10); return isNaN(n) || n < 0 ? 0 : n; };
+let pewaktuCari = null;   // debounce: tunggu pengguna berhenti mengetik 350 ms agar tidak membanjiri server
+kolomCari.addEventListener("input", function () {
+  clearTimeout(pewaktuCari);
+  pewaktuCari = setTimeout(function () {
+    const baru = kolomCari.value.trim();
+    if (baru !== kataCari) { kataCari = baru; muat(); }
+  }, 350);
+});
 
-    var hitung = function () {
-      var sub = 0;
-      $$(".js-item", formBayar).forEach(function (tr) {
-        var cek = $(".js-cek", tr);
-        var qty = $(".js-qty", tr);
-        var q = Math.max(1, angka(qty.value));
-        var baris = cek.checked ? angka(cek.dataset.harga) * q : 0;
-        qty.disabled = !cek.checked;
-        $(".js-jumlah", tr).textContent = cek.checked ? rupiah(baris) : "-";
-        sub += baris;
-      });
-      $$(".js-custom", formBayar).forEach(function (tr) {
-        var nama = $(".js-cnama", tr).value.trim();
-        var h = angka($(".js-charga", tr).value);
-        var q = Math.max(1, angka($(".js-cqty", tr).value));
-        var baris = nama !== "" ? h * q : 0;
-        $(".js-jumlah", tr).textContent = baris > 0 ? rupiah(baris) : "-";
-        sub += baris;
-      });
-      var dis = Math.min(angka(inDiskon.value), sub);
-      elSub.textContent = rupiah(sub);
-      elDis.textContent = "- " + rupiah(dis);
-      elTot.textContent = rupiah(sub - dis);
-      if (tombolSimpan) tombolSimpan.disabled = sub <= 0;
-    };
-    formBayar.addEventListener("input", hitung);
-    formBayar.addEventListener("change", hitung);
-    hitung();
-  }
+const segarkan = document.getElementById("segarkan");
+if (segarkan) segarkan.addEventListener("click", function () { muat(); });
 
-  // ---------------------------------------------------------------- 8. Pengingat: tandai terkirim saat tombol WhatsApp ditekan
-  $$("a[data-tandai]").forEach(function (a) {
-    a.addEventListener("click", function () {
-      if (!window.fetch) return;
-      var data = new FormData();
-      data.append("csrf", a.dataset.csrf);
-      data.append("aksi", "tandai");
-      data.append("id", a.dataset.tandai);
-      fetch("pengingat.php", { method: "POST", body: data, credentials: "same-origin", keepalive: true }).then(function (r) {
-        if (!r.ok) return;
-        var baris = a.closest("[data-baris-ping]");
-        if (!baris) return;
-        var chip = $(".js-status-ping", baris);
-        if (chip) { chip.textContent = "Terkirim"; chip.className = "chip chip-ok js-status-ping"; }
-        a.querySelector("span").textContent = "Kirim lagi";
-      });
-    });
-  });
-
-  // ---------------------------------------------------------------- 9. Formulir janji manual: penitipan dan tanggal minimal
-  var formJanji = $("#form-janji-admin");
-  if (formJanji) {
-    var grupAmbil = $("#grup-ambil");
-    var inAmbil = $("#ambil");
-    var inTanggal = $("#tanggal");
-    var min = formJanji.dataset.hariIni;
-    if (inTanggal && min) inTanggal.min = min;
-    if (inAmbil && min) inAmbil.min = min;
-    var aturTitip = function () {
-      var pilih = $('input[name="layanan"]:checked', formJanji);
-      var titip = !!pilih && pilih.dataset.titip === "1";
-      grupAmbil.hidden = !titip;
-      if (!titip && inAmbil) inAmbil.value = "";
-      $('label[for="tanggal"]', formJanji).textContent = titip ? "Tanggal penitipan" : "Tanggal kunjungan";
-      $('label[for="jam"]', formJanji).textContent = titip ? "Jam antar" : "Jam kunjungan";
-    };
-    $$('input[name="layanan"]', formJanji).forEach(function (r) { r.addEventListener("change", aturTitip); });
-    aturTitip();
-  }
-
-  // ---------------------------------------------------------------- 10. Login: tampilkan password
-  var cekSandi = $("#tampil-sandi");
-  if (cekSandi) {
-    cekSandi.addEventListener("change", function () {
-      $$("input[data-sandi]").forEach(function (el) { el.type = cekSandi.checked ? "text" : "password"; });
-    });
-  }
+// ---- Mulai: baca filter dari alamat (mis. janji.php?status=baru dari ikon lonceng), lalu ambil data pertama kali ----
+(function () {
+  const params = new URLSearchParams(window.location.search);
+  const status = params.get("status") || "";
+  if (chipChip.some(function (c) { return c.dataset.status === status; })) aturChip(status);
+  const q = (params.get("q") || "").trim().slice(0, 60);
+  if (q) { kolomCari.value = q; kataCari = q; }
 })();
+muat();
+
+// Tambah janji (CRUD: Create). Dari dashboard dibuka lewat janji.php?tambah=1
+document.getElementById("tambah-janji").addEventListener("click", function () { MochiJanjiForm.tambah(function () { muat(); }); });
+if (new URLSearchParams(window.location.search).get("tambah") === "1") MochiJanjiForm.tambah(function () { muat(); });

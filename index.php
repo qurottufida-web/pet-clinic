@@ -18,7 +18,7 @@ function old(string $k): string { global $old; return e($old[$k] ?? ''); }
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <!-- C3: meta viewport agar HP memakai lebar layarnya sendiri -->
+  <!-- Meta viewport agar HP memakai lebar layarnya sendiri (responsif) -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mochi Pet Clinic | Buat Janji Temu</title>
   <script>document.documentElement.classList.add("js")</script>
@@ -30,7 +30,7 @@ function old(string $k): string { global $old; return e($old[$k] ?? ''); }
 <body>
   <?php include __DIR__ . '/includes/ikon.php'; ?>
 
-  <!-- C1: header, nav -->
+  <!-- Header dan navigasi -->
   <header class="kepala">
     <a class="merek" href="#atas"><span class="logo"><svg class="ikon"><use href="#i-paw"/></svg></span>Mochi Pet Clinic</a>
     <button type="button" class="menu-tombol" id="menu-tombol" aria-expanded="false" aria-controls="menu-utama" aria-label="Buka menu"><svg class="ikon"><use href="#i-menu"/></svg></button>
@@ -102,9 +102,16 @@ function old(string $k): string { global $old; return e($old[$k] ?? ''); }
     </section>
 
     <div class="konten">
-      <!-- ====== C4: FORMULIR (dikirim ke simpan.php) ====== -->
+      <!-- ====== FORMULIR: dikirim lewat Fetch API (js/form.js). Tanpa JavaScript tetap bisa lewat simpan.php ====== -->
       <section class="kartu reveal" id="janji" aria-labelledby="judul-janji">
         <h2 id="judul-janji">Buat janji temu</h2>
+
+        <!-- Keadaan gagal (jaringan/server): diisi dan ditampilkan js/form.js -->
+        <div class="banner-galat" id="banner-form" role="alert" hidden>
+          <svg class="ikon"><use href="#i-awas"/></svg>
+          <p id="teks-banner"></p>
+          <button type="button" class="tombol-kecil" id="coba-lagi">Coba lagi</button>
+        </div>
 
         <form id="form-janji" action="simpan.php" method="post" novalidate>
           <?= csrf_field() ?>
@@ -144,9 +151,10 @@ function old(string $k): string { global $old; return e($old[$k] ?? ''); }
             </div>
 
             <div class="baris">
-              <label for="usia">Usia hewan (tahun)</label>
+              <label for="usia">Usia hewan</label>
               <div class="kolom"><svg class="ikon"><use href="#i-heart"/></svg>
-                <input type="number" id="usia" name="usia" value="<?= old('usia') ?>" min="0" max="30" step="1" inputmode="numeric" placeholder="Contoh: 2" aria-describedby="err-usia"></div>
+                <input type="number" id="usia" name="usia" value="<?= old('usia') ?>" min="0" max="360" step="1" inputmode="numeric" placeholder="Contoh: 8" aria-describedby="err-usia">
+                <select id="usia-satuan" name="usia_satuan" class="satuan-usia" aria-label="Satuan usia"><option value="bulan" <?= old('usia_satuan') === 'bulan' ? 'selected' : '' ?>>bulan</option><option value="tahun" <?= old('usia_satuan') !== 'bulan' ? 'selected' : '' ?>>tahun</option></select></div>
               <p class="error" id="err-usia"><?= err('usia') ?></p>
             </div>
           </div>
@@ -178,6 +186,7 @@ function old(string $k): string { global $old; return e($old[$k] ?? ''); }
                   <option <?= old('jam') === $j ? 'selected' : '' ?>><?= e($j) ?></option>
                   <?php endforeach; ?>
                 </select></div>
+              <p class="petunjuk" id="info-jam" aria-live="polite"></p>
               <p class="error" id="err-jam"><?= err('jam') ?></p>
             </div>
 
@@ -203,8 +212,18 @@ function old(string $k): string { global $old; return e($old[$k] ?? ''); }
             <p class="error" id="err-setuju"><?= err('setuju') ?></p>
           </div>
 
-          <button type="submit" class="tombol"><svg class="ikon"><use href="#i-kirim"/></svg> Kirim janji temu</button>
+          <button type="submit" class="tombol" id="tombol-kirim"><svg class="ikon ikon-kirim"><use href="#i-kirim"/></svg><span class="putar" aria-hidden="true"></span><span class="teks-tombol">Kirim janji temu</span></button>
         </form>
+
+        <!-- Hasil: tampil menggantikan formulir setelah server membalas sukses (diisi js/form.js) -->
+        <div class="hasil" id="hasil" hidden>
+          <svg class="ikon ikon-besar"><use href="#i-centang"/></svg>
+          <h2 tabindex="-1">Janji temu terkirim</h2>
+          <p>Kami akan mengonfirmasi lewat WhatsApp. Simpan kode ini:</p>
+          <p class="kode-janji" id="hasil-kode"></p>
+          <dl class="ringkasan" id="hasil-ringkasan"></dl>
+          <button type="button" class="tombol tombol-garis" id="janji-lagi">Buat janji lain</button>
+        </div>
       </section>
 
       <aside class="kartu reveal" aria-labelledby="judul-info">
@@ -229,7 +248,15 @@ function old(string $k): string { global $old; return e($old[$k] ?? ''); }
     <p>&copy; 2026 Mochi Pet Clinic. Data contoh untuk latihan.</p>
   </footer>
 
+  <script src="js/api.js"></script>
+  <script src="js/validasi.js"></script>
   <script src="js/form.js"></script>
   <script src="js/animasi.js"></script>
+
+  <!-- Tombol WhatsApp mengambang: pengunjung bisa chat admin lebih dulu (nomor diatur di config.php: ADMIN_WA) -->
+  <div class="wa-mengambang">
+    <a class="wa-tombol" href="<?= e(tautan_wa_admin('Halo Admin Mochi Pet Clinic, saya ingin bertanya tentang layanan dan janji temu.')) ?>" target="_blank" rel="noopener" aria-label="Chat admin lewat WhatsApp"><svg class="ikon"><use href="#i-whatsapp"/></svg></a>
+    <span class="wa-label" aria-hidden="true">Chat admin</span>
+  </div>
 </body>
 </html>

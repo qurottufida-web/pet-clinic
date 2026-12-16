@@ -18,7 +18,7 @@ if (!$j) { header('Location: index.php'); exit; }
   <title>Janji temu terkirim | Mochi Pet Clinic</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="halaman-tengah">
@@ -31,7 +31,7 @@ if (!$j) { header('Location: index.php'); exit; }
     <dl class="ringkasan">
       <dt>Pemilik</dt><dd><?= e($j['nama_pemilik']) ?></dd>
       <dt>WhatsApp</dt><dd><?= e($j['telepon']) ?></dd>
-      <dt>Hewan</dt><dd><?= e($j['nama_hewan']) ?> (<?= e($j['jenis_hewan']) ?>, <?= (int)$j['usia_hewan'] ?> tahun)</dd>
+      <dt>Hewan</dt><dd><?= e($j['nama_hewan']) ?> (<?= e($j['jenis_hewan']) ?>, <?= e(label_usia((int)$j['usia_bulan'])) ?>)</dd>
       <dt>Layanan</dt><dd><?= e($j['layanan']) ?></dd>
       <?php if ($j['perlu_ambil']): ?>
       <dt>Dititipkan</dt><dd><?= e(tgl($j['tanggal'])) ?>, pukul <?= e($j['jam']) ?></dd>
@@ -43,5 +43,11 @@ if (!$j) { header('Location: index.php'); exit; }
     </dl>
     <a class="tombol tombol-garis" href="index.php">Kembali ke beranda</a>
   </main>
+
+  <!-- Tombol WhatsApp mengambang: pengunjung bisa chat admin lebih dulu (nomor diatur di config.php: ADMIN_WA) -->
+  <div class="wa-mengambang">
+    <a class="wa-tombol" href="<?= e(tautan_wa_admin('Halo Admin Mochi Pet Clinic, saya ingin bertanya tentang layanan dan janji temu.')) ?>" target="_blank" rel="noopener" aria-label="Chat admin lewat WhatsApp"><svg class="ikon"><use href="#i-whatsapp"/></svg></a>
+    <span class="wa-label" aria-hidden="true">Chat admin</span>
+  </div>
 </body>
 </html>

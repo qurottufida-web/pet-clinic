@@ -12,7 +12,7 @@
   --putih: #ffffff;
   --garis: #e3d9f2;
   --error: #b3261e;
-  --sorot: #f2b134;          /* garis fokus keyboard */
+  --sorot: #6b4bc4;          /* garis fokus keyboard (ungu; sebelumnya kuning) */
 }
 
 * { box-sizing: border-box; }
@@ -221,3 +221,70 @@ input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 4px rgba(107, 75, 
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .js .reveal { opacity: 1; transform: none; }
 }
+
+/* =====================================================================
+   TAMBAHAN WEB-03 (tata letak dan warna di atas TIDAK diubah; blok ini hanya menambah)
+   Komponen untuk C2 dan C4: petunjuk jam, error kolom, banner gagal, pemutar loading,
+   kartu hasil. Ditambah tombol WhatsApp mengambang. Palet tetap: ungu, lilac, rose.
+   ===================================================================== */
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body { overflow-x: hidden; }
+img, svg { max-width: 100%; }
+.sr-saja { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tombol:disabled { cursor: progress; opacity: 0.85; transform: none; }
+
+/* ---- C4: keadaan memuat pada tombol ---- */
+.putar { display: none; width: 18px; height: 18px; border: 3px solid rgba(255, 255, 255, 0.4); border-top-color: #fff; border-radius: 50%; animation: putar 0.7s linear infinite; }
+.tombol.memuat .putar { display: inline-block; }
+.tombol.memuat .ikon-kirim { display: none; }
+@keyframes putar { to { transform: rotate(360deg); } }
+
+/* ---- C2: umpan balik validasi ---- */
+.petunjuk { margin: 6px 0 0; color: var(--tinta-lembut); font-size: 0.86rem; font-weight: 700; }
+.petunjuk:empty { display: none; }
+.hitung.hampir { color: var(--error); font-weight: 700; }
+select option:disabled { color: #b9afcc; }
+.sudah-benar input[aria-invalid="false"], .sudah-benar select[aria-invalid="false"] { border-color: #bfaee8; }
+.ada-error .kolom > .ikon { color: var(--error); }
+.ada-error .opsi span { border-color: #e9b4b0; }
+.ada-error .error { animation: getar 0.35s ease-out; }
+@keyframes getar { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+/* ---- C4: banner gagal di atas formulir ---- */
+.banner-galat { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; margin: 0 0 16px; padding: 12px 14px; color: #8f1d17; background: #fdeceb; border: 1px solid #f3c1bd; border-radius: 16px; animation: getar 0.4s ease-out; }
+.banner-galat p { flex: 1 1 200px; margin: 0; font-weight: 700; font-size: 0.93rem; }
+.banner-galat .ikon { color: var(--error); }
+.tombol-kecil { white-space: nowrap; display: inline-grid; place-items: center; min-width: 40px; min-height: 40px; padding: 0 14px; font: inherit; font-weight: 800; font-size: 0.85rem; color: #fff; background: var(--ametis); border: 0; border-radius: 12px; cursor: pointer; }
+.tombol-kecil:hover { background: var(--ametis-tua); }
+
+/* ---- C3: kartu hasil yang tampil di tempat formulir ---- */
+.hasil.masuk { animation: naik 0.6s ease-out; }
+.hasil h2:focus { outline: none; }
+
+/* ---- Tombol WhatsApp mengambang (pojok kanan bawah) untuk chat admin lebih dulu ---- */
+.wa-mengambang { position: fixed; z-index: 40; right: 16px; bottom: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 10px; }
+.wa-tombol { position: relative; display: grid; place-items: center; width: 58px; height: 58px; color: #fff; text-decoration: none; background: #25d366; border-radius: 50%; box-shadow: 0 10px 24px rgba(37, 211, 102, 0.4); transition: transform 0.25s, box-shadow 0.25s; }
+.wa-tombol::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #25d366; animation: denyut-wa 2.4s ease-out infinite; }
+.wa-tombol:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 14px 30px rgba(37, 211, 102, 0.5); }
+.wa-tombol .ikon { width: 30px; height: 30px; }
+.wa-label { order: -1; padding: 8px 14px; font-weight: 800; font-size: 0.88rem; color: var(--tinta); white-space: nowrap; background: #fff; border: 1px solid var(--garis); border-radius: 999px; box-shadow: 0 8px 20px rgba(107, 75, 196, 0.15); opacity: 0; transform: translateX(10px); pointer-events: none; transition: opacity 0.25s, transform 0.25s; }
+.wa-mengambang:hover .wa-label, .wa-mengambang:focus-within .wa-label { opacity: 1; transform: none; }
+@keyframes denyut-wa { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(1.6); opacity: 0; } }
+@media (hover: none) { .wa-label { display: none; } }
+
+/* Penambah responsif untuk layar sangat kecil */
+@media (max-width: 380px) {
+  .kartu { padding: 22px 16px; }
+  .hero { padding: 40px 16px 92px; }
+  .ringkasan { grid-template-columns: 1fr; gap: 2px; }
+  .ringkasan dd { margin-bottom: 8px; }
+  .wa-tombol { width: 52px; height: 52px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .wa-tombol::before { animation: none; }
+}
+
+.kolom select.satuan-usia { width: auto; flex: 0 0 auto; padding-left: 12px; margin-left: 8px; }
+.kolom:has(.satuan-usia) { display: flex; align-items: center; }
+.kolom:has(.satuan-usia) input { flex: 1; min-width: 0; }
