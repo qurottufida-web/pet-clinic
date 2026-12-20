@@ -5,7 +5,7 @@ Aplikasi web manajemen reservasi janji temu klinik hewan yang dikembangkan dari 
 ---
 
 ## Tautan Publik & Bukti Karya
-* **Demo Aplikasi (Live):** [https://sistemsppgketanggi.site](https://sistemsppgketanggi.site)
+* **Demo Aplikasi (Live):** [https://mochipet.sistemsppgketanggi.site/)
 * **Video 1 — Demo & Tutorial Penggunaan (Etalase):** [https://youtu.be/vFlI6_rdC6E?si=d6IoHXTEcmEBZiqG)
 * **Video 2 — Pembuktian Teknis Kompetensi WEB-03 (C1–C4):** [https://youtu.be/0HOU81nwV3I?si=ks-tE3UjyUrDYeaD)
 
