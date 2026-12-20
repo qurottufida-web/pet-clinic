@@ -6,8 +6,34 @@ Aplikasi web manajemen reservasi janji temu klinik hewan yang dikembangkan dari 
 
 ## Tautan Publik & Bukti Karya
 * **Demo Aplikasi (Live):** [https://sistemsppgketanggi.site](https://sistemsppgketanggi.site)
-* **Video 1 — Demo & Tutorial Penggunaan (Etalase):** [Tonton di YouTube](https://youtu.be)
-* **Video 2 — Pembuktian Teknis Kompetensi WEB-03 (C1–C4):** [Tonton di YouTube](https://youtu.be)
+* **Video 1 — Demo & Tutorial Penggunaan (Etalase):** [https://youtu.be/vFlI6_rdC6E?si=d6IoHXTEcmEBZiqG)
+* **Video 2 — Pembuktian Teknis Kompetensi WEB-03 (C1–C4):** [https://youtu.be/0HOU81nwV3I?si=ks-tE3UjyUrDYeaD)
+
+---
+
+## Pratinjau Antarmuka & Bukti Keadaan (C1–C4)
+
+### 1. Tampilan Utama (Publik & Panel Admin)
+
+| Halaman Pelanggan | Dashboard Admin |
+| :---: | :---: |
+| ![Halaman Pelanggan](docs/pratinjau/desktop_publik_atas.png) | ![Dashboard Admin](docs/pratinjau/desktop_dashboard.png) |
+
+| Manajemen Janji Temu (CRUD) | Tampilan Responsif (Mobile) |
+| :---: | :---: |
+| ![Manajemen Janji](docs/pratinjau/desktop_janji.png) | ![Tampilan HP](docs/pratinjau/hp_dashboard.png) |
+
+### 2. Bukti Penanganan Keadaan Sisi Klien (C4)
+
+| Keadaan Memuat (*Loading*) | Keadaan Data Kosong (*Empty*) | Keadaan Galat (*Error*) |
+| :---: | :---: | :---: |
+| ![State Loading](docs/pratinjau/state_loading.png) | ![State Kosong](docs/pratinjau/state_kosong.png) | ![State Error](docs/pratinjau/state_error.png) |
+
+### 3. Evolusi dari Versi Sebelumnya (WEB-02)
+
+| Antarmuka Awal WEB-02 | Dashboard Awal WEB-02 |
+| :---: | :---: |
+| ![Layanan WEB-02](docs/screenshot_web02/layanan_kami.png) | ![Dashboard WEB-02](docs/screenshot_web02/dashboard_admin.png) |
 
 ---
 
@@ -15,7 +41,7 @@ Aplikasi web manajemen reservasi janji temu klinik hewan yang dikembangkan dari 
 
 ### 1. Halaman Publik (Pelanggan)
 * **Katalog Layanan & Harga Interaktif:** Pelanggan dapat melihat rincian layanan (*Periksa Kesehatan, Vaksinasi, Grooming, Penitipan*) beserta harganya dan memilih layanan langsung ke dalam formulir.
-* **Formulir Janji Temu Dinamis:** Menyesuaikan kolom secara otomatis (misalnya memunculkan tanggal pengembalian khusus layanan penitipan dan mengunci jam operasional pada hari Minggu).
+* **Formulir Janji Temu Dinamis:** Menyesuaikan kolom secara otomatis (memunculkan tanggal pengembalian khusus layanan penitipan dan mengunci jam operasional pada hari Minggu).
 * **Validasi Real-Time & Konfirmasi Instan:** Mengecek format nama, nomor WhatsApp, dan tanggal sebelum dikirim ke server, lalu menghasilkan kode janji temu secara langsung tanpa *reload* halaman.
 
 ### 2. Panel Admin & Karyawan
@@ -36,6 +62,22 @@ Aplikasi web manajemen reservasi janji temu klinik hewan yang dikembangkan dari 
 | **C4** | **Penanganan Keadaan** | Pemisahan tampilan keadaan **memuat** (*skeleton loading*), **data kosong** (*empty state*), dan **galat jaringan** (*error state* dengan tombol *Coba lagi*) menggunakan blok `try-catch` (`js/dashboard.js`, `js/admin.js`). |
 
 ---
+---
+
+## Pembagian Peran dalam Pengembangan
+
+Pengembangan aplikasi ini menerapkan kolaborasi antara pengembang (penulis) sebagai pengambil keputusan utama dan AI sebagai asisten teknis:
+
+### 1. Peran Pengembang (Fida Qurottu Aini)
+* **Perancangan Masalah & Alur Bisnis:** Menentukan kebutuhan fitur reservasi klinik hewan, alur pemesanan pelanggan hingga konfirmasi WhatsApp, serta pengelolaan jadwal dan omset di panel admin.
+* **Keputusan Teknis & Arsitektur (WEB-02 $\rightarrow$ WEB-03):** Merancang struktur database MySQL, memisahkan modul JavaScript (`form.js`, `validasi.js`, `api.js`, `dashboard.js`) agar memenuhi standar interaksi sisi klien (C1–C4), dan menetapkan aturan validasi berlapis di browser maupun server.
+* **Integrasi, Pengujian, & Debugging:** Menjalankan pengujian fungsional di lingkungan lokal (XAMPP), memantau respons jaringan (*DevTools Network*), menguji skenario *loading*, *empty state*, dan *offline error*, serta memperbaiki *bug* berdasarkan masukan *reviewer*.
+* **Deployment & Dokumentasi Bukti:** Melakukan *deployment* aplikasi ke server *hosting* live (`mochipet.sistemsppgketanggi.site`), menyusun naskah, serta merekam video demo penggunaan dan video pembuktian kode.
+
+### 2. Peran AI (Asisten Pengembangan)
+* **Referensi & Penyusunan Pola Kode:** Membantu memberikan contoh struktur kode JavaScript modular (seperti pembungkus *Fetch API* dengan batas waktu dan penanganan *try-catch*) serta membantu merapikan sintaks PHP/CSS.
+* **Penyusunan Skrip Pengujian & Dokumentasi:** Membantu menyusun kerangka awal kasus uji otomatis dan merapikan struktur dokumentasi proyek (`README.md` dan pemetaan C1–C4) berdasarkan kode yang telah dibangun dan diuji oleh pengembang.
+
 
 ## Teknologi yang Digunakan
 * **Frontend:** HTML5, CSS3 (`css/style.css`, `css/admin.css`), Vanilla JavaScript ES6+ (`js/*.js`)
