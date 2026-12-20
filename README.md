@@ -1,43 +1,63 @@
-# Mochi Pet Clinic (WEB-03)
+# Mochi Pet Clinic — Sistem Reservasi Klinik Hewan (WEB-03)
 
-Pengembangan aplikasi WEB-02 untuk kompetensi **WEB-03: Membangun Interaksi Sisi Klien (C1 sampai C4)**.
-Teknologi: PHP native, MySQL, HTML, CSS, JavaScript vanilla, Google Apps Script (opsional). Berjalan di XAMPP.
+Aplikasi web manajemen reservasi janji temu klinik hewan yang dikembangkan dari fondasi **WEB-02** (antarmuka dan alur dasar) menjadi **WEB-03: Membangun Interaksi Sisi Klien (C1–C4)** dengan pembaruan antarmuka tanpa memuat ulang halaman (*single-page interaction*), validasi di sisi browser, komunikasi asinkron menggunakan *Fetch API*, serta penanganan keadaan *loading*, kosong, dan galat jaringan.
 
-## Mulai cepat
-1. Salin folder ini ke `C:\xampp\htdocs\mochi-pet`, lalu Start **Apache** dan **MySQL** di XAMPP.
-2. phpMyAdmin → **Import** `database.sql`, lalu `database_dummy.sql` (data contoh).
-3. Buka `http://localhost/mochi-pet/` (website) dan `http://localhost/mochi-pet/admin/login.php` (admin).
-4. Login: `admin` / `admin123` (**ganti sebelum dipublikasikan**).
-5. Website punya tombol WhatsApp mengambang di pojok kanan bawah (ke 08157760686; ubah di `config.php`).
+---
 
-Panduan lengkap: [`docs/INSTALASI_XAMPP.md`](docs/INSTALASI_XAMPP.md)
+## Tautan Publik & Bukti Karya
+* **Demo Aplikasi (Live):** [https://sistemsppgketanggi.site](https://sistemsppgketanggi.site)
+* **Video 1 — Demo & Tutorial Penggunaan (Etalase):** [Tonton di YouTube](https://youtu.be)
+* **Video 2 — Pembuktian Teknis Kompetensi WEB-03 (C1–C4):** [Tonton di YouTube](https://youtu.be)
 
-## Dokumentasi
-| Dokumen | Isi |
-|---|---|
-| [`docs/INSTALASI_XAMPP.md`](docs/INSTALASI_XAMPP.md) | Pemasangan, data contoh, ganti password, nomor WhatsApp, pemecahan masalah |
-| [`docs/PEMETAAN_BUKTI_C1-C4.md`](docs/PEMETAAN_BUKTI_C1-C4.md) | Perubahan WEB-02 ke WEB-03, lokasi kode untuk tiap kompetensi, keputusan teknis, draf laporan |
-| [`docs/PANDUAN_VIDEO_BUKTI.md`](docs/PANDUAN_VIDEO_BUKTI.md) | Cara memicu loading/kosong/error, naskah video 2 sampai 3 menit, daftar screenshot |
-| [`docs/PENGUJIAN.md`](docs/PENGUJIAN.md) | Hasil pengujian otomatis, test case manual, yang belum diuji |
+---
 
-## Struktur
-| Berkas | Fungsi |
-|---|---|
-| `index.php`, `sukses.php`, `simpan.php` | Website publik. `simpan.php` + `sukses.php` jadi jalur cadangan bila JavaScript mati |
-| `admin/index.php` | Dashboard (sidebar, kartu ringkasan, agenda, perlu tindakan, layanan terlaris) |
-| `admin/janji.php` | **CRUD** janji temu: tambah, cari, filter, ubah status, edit, hapus |
-| `admin/layanan.php` | **CRUD** layanan dan harga: tambah, edit, hapus |
-| `admin/login.php` | Login dua kolom |
-| `api/*.php` | Endpoint JSON: `janji_buat`, `janji_daftar`, `janji_ubah`, `janji_status`, `janji_hapus`, `dashboard`, `layanan_daftar`, `layanan_simpan`, `layanan_hapus`, `harga_simpan`, `harga_hapus` |
-| `includes/` | `fungsi.php` (aturan bersama), `api.php` (pembantu JSON), `ikon.php`, `maskot.php`, `db.php`, `sheets.php` |
-| `js/` | `api.js` (Fetch), `validasi.js` (C2), `form.js`, `admin.js`, `dashboard.js`, `layanan.js`, `janji-form.js`, `form-dialog.js`, `shell.js`, `login.js`, `animasi.js` |
-| `css/` | `style.css` (publik), `admin.css` (panel admin) |
-| `database.sql`, `database_dummy.sql`, `hapus_dummy.sql` | Struktur (tidak berubah dari WEB-02), data contoh, penghapus data contoh |
-| `tests/` | Skrip pengujian otomatis |
+## Fitur Utama
 
-## Perubahan terbaru
-- Database lama di-upgrade otomatis saat aplikasi dibuka. Database baru: cukup `database.sql` (lalu `database_dummy.sql` bila perlu).
-- Menu **Akun karyawan** (khusus peran admin): tambah, ganti password, hapus.
-- Usia hewan bisa diisi dalam bulan atau tahun.
-- Dashboard admin punya grafik garis omset (dari biaya janji yang Selesai); halaman Janji temu punya **Unduh CSV**.
-- Kolom Sheets hanya muncul setelah `SHEETS_URL` diisi di `config.php`.
+### 1. Halaman Publik (Pelanggan)
+* **Katalog Layanan & Harga Interaktif:** Pelanggan dapat melihat rincian layanan (*Periksa Kesehatan, Vaksinasi, Grooming, Penitipan*) beserta harganya dan memilih layanan langsung ke dalam formulir.
+* **Formulir Janji Temu Dinamis:** Menyesuaikan kolom secara otomatis (misalnya memunculkan tanggal pengembalian khusus layanan penitipan dan mengunci jam operasional pada hari Minggu).
+* **Validasi Real-Time & Konfirmasi Instan:** Mengecek format nama, nomor WhatsApp, dan tanggal sebelum dikirim ke server, lalu menghasilkan kode janji temu secara langsung tanpa *reload* halaman.
+
+### 2. Panel Admin & Karyawan
+* **Dashboard & Grafik Omset Otomatis:** Menampilkan ringkasan jadwal hari ini, janji yang perlu dikonfirmasi, hewan titipan, serta grafik pendapatan 6 bulan terakhir yang terhitung otomatis saat status janji diubah menjadi *Selesai*.
+* **Manajemen Janji Temu (CRUD):** Tambah, ubah, hapus, cari, filter berdasarkan status, ubah status penanganan, dan ekspor data ke format **CSV** atau **Google Sheets** (opsional).
+* **Manajemen Layanan & Harga (CRUD):** Pengaturan kategori layanan dan daftar harga yang langsung tersinkronisasi dengan halaman depan.
+* **Manajemen Akun Karyawan:** Pengaturan tambah akun, ganti kata sandi, dan pembatasan hak akses antara peran *Admin* dan *Karyawan*.
+
+---
+
+## Pemetaan Bukti Kompetensi WEB-03 (C1–C4)
+
+| Kode | Kemampuan | Implementasi & Lokasi Kode |
+|---|---|---|
+| **C1** | **Interaksi Sisi Klien** | Perubahan komponen UI dan status elemen form secara dinamis menggunakan `addEventListener('change')` tanpa *reload* halaman (`js/form.js`, `js/layanan.js`, `js/shell.js`). |
+| **C2** | **Validasi Sisi Klien** | Validasi aturan per kolom di browser dengan pesan kesalahan spesifik dan pencegahan pengiriman request ke jaringan (`js/validasi.js`), disertai validasi ulang di server (`includes/fungsi.php`). |
+| **C3** | **Komunikasi Asinkron** | Pengiriman dan pengambilan data JSON melalui fungsi pembungkus `minta()` berbasis **Fetch API** lengkap dengan batas waktu (*timeout*) dan status HTTP `201`/`200` (`js/api.js` $\rightarrow$ `api/*.php`). |
+| **C4** | **Penanganan Keadaan** | Pemisahan tampilan keadaan **memuat** (*skeleton loading*), **data kosong** (*empty state*), dan **galat jaringan** (*error state* dengan tombol *Coba lagi*) menggunakan blok `try-catch` (`js/dashboard.js`, `js/admin.js`). |
+
+---
+
+## Teknologi yang Digunakan
+* **Frontend:** HTML5, CSS3 (`css/style.css`, `css/admin.css`), Vanilla JavaScript ES6+ (`js/*.js`)
+* **Backend:** PHP Native (`api/*.php`, `includes/*.php`)
+* **Database:** MySQL / MariaDB (`database.sql`, `database_dummy.sql`)
+* **Integrasi Opsional:** Google Apps Script (`apps-script/Code.gs`) untuk sinkronisasi Google Sheets
+
+---
+
+## Panduan Instalasi Lokal (XAMPP)
+1. Salin folder proyek ke dalam direktori `C:\xampp\htdocs\mochi-pet`.
+2. Jalankan layanan **Apache** dan **MySQL** melalui XAMPP Control Panel.
+3. Buka **phpMyAdmin**, buat database baru (misalnya `mochi_pet`), lalu **Import** berkas `database.sql` (dan `database_dummy.sql` jika ingin menggunakan data contoh).
+4. Sesuaikan konfigurasi koneksi database dan nomor WhatsApp klinik pada berkas `config.php`.
+5. Akses aplikasi melalui browser:
+   * **Halaman Pelanggan:** `http://localhost/mochi-pet/`
+   * **Halaman Login Admin:** `http://localhost/mochi-pet/admin/login.php`
+   * **Akun Default:** Username `admin` | Password `admin123` *(segera ganti setelah masuk)*.
+
+---
+
+## Dokumentasi & Pengujian
+* [`docs/PEMETAAN_BUKTI_C1-C4.md`](docs/PEMETAAN_BUKTI_C1-C4.md) — Rincian evolusi proyek dari WEB-02 ke WEB-03 dan keputusan teknis.
+* [`docs/INSTALASI_XAMPP.md`](docs/INSTALASI_XAMPP.md) — Panduan instalasi lengkap dan pemecahan masalah.
+* [`docs/PENGUJIAN.md`](docs/PENGUJIAN.md) — Skenario pengujian manual dan skrip pengujian otomatis (`tests/`).
