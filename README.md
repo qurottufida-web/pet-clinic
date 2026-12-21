@@ -5,9 +5,10 @@ Aplikasi web manajemen reservasi janji temu klinik hewan yang dikembangkan dari 
 ---
 
 ## Tautan Publik & Bukti Karya
-* **Demo Aplikasi (Live):** [https://mochipet.sistemsppgketanggi.site/)
-* **Video 1 — Demo & Tutorial Penggunaan (Etalase):** [https://youtu.be/vFlI6_rdC6E?si=d6IoHXTEcmEBZiqG)
-* **Video 2 — Pembuktian Teknis Kompetensi WEB-03 (C1–C4):** [https://youtu.be/0HOU81nwV3I?si=ks-tE3UjyUrDYeaD)
+* **Profil Edusoft / BuktiKarya:** [https://buktikarya.id/contributors/fida-qurottu-aini](https://buktikarya.id/contributors/fida-qurottu-aini)
+* **Demo Aplikasi (Live):** [https://ikikgrillsolo.com](https://ikikgrillsolo.com)
+* **Video 1 — Demo & Tutorial Penggunaan (Etalase):** [https://youtu.be/vFlI6_rdC6E](https://youtu.be/vFlI6_rdC6E)
+* **Video 2 — Pembuktian Teknis Kompetensi WEB-03 (C1–C4):** [https://youtu.be/0HOU81nwV3I](https://youtu.be/0HOU81nwV3I)
 
 ---
 
@@ -62,7 +63,6 @@ Aplikasi web manajemen reservasi janji temu klinik hewan yang dikembangkan dari 
 | **C4** | **Penanganan Keadaan** | Pemisahan tampilan keadaan **memuat** (*skeleton loading*), **data kosong** (*empty state*), dan **galat jaringan** (*error state* dengan tombol *Coba lagi*) menggunakan blok `try-catch` (`js/dashboard.js`, `js/admin.js`). |
 
 ---
----
 
 ## Pembagian Peran dalam Pengembangan
 
@@ -72,12 +72,13 @@ Pengembangan aplikasi ini menerapkan kolaborasi antara pengembang (penulis) seba
 * **Perancangan Masalah & Alur Bisnis:** Menentukan kebutuhan fitur reservasi klinik hewan, alur pemesanan pelanggan hingga konfirmasi WhatsApp, serta pengelolaan jadwal dan omset di panel admin.
 * **Keputusan Teknis & Arsitektur (WEB-02 $\rightarrow$ WEB-03):** Merancang struktur database MySQL, memisahkan modul JavaScript (`form.js`, `validasi.js`, `api.js`, `dashboard.js`) agar memenuhi standar interaksi sisi klien (C1–C4), dan menetapkan aturan validasi berlapis di browser maupun server.
 * **Integrasi, Pengujian, & Debugging:** Menjalankan pengujian fungsional di lingkungan lokal (XAMPP), memantau respons jaringan (*DevTools Network*), menguji skenario *loading*, *empty state*, dan *offline error*, serta memperbaiki *bug* berdasarkan masukan *reviewer*.
-* **Deployment & Dokumentasi Bukti:** Melakukan *deployment* aplikasi ke server *hosting* live (`mochipet.sistemsppgketanggi.site`), menyusun naskah, serta merekam video demo penggunaan dan video pembuktian kode.
+* **Deployment & Dokumentasi Bukti:** Melakukan *deployment* aplikasi ke server *hosting* live (`https://ikikgrillsolo.com`), menyusun naskah, serta merekam video demo penggunaan dan video pembuktian kode.
 
 ### 2. Peran AI (Asisten Pengembangan)
 * **Referensi & Penyusunan Pola Kode:** Membantu memberikan contoh struktur kode JavaScript modular (seperti pembungkus *Fetch API* dengan batas waktu dan penanganan *try-catch*) serta membantu merapikan sintaks PHP/CSS.
 * **Penyusunan Skrip Pengujian & Dokumentasi:** Membantu menyusun kerangka awal kasus uji otomatis dan merapikan struktur dokumentasi proyek (`README.md` dan pemetaan C1–C4) berdasarkan kode yang telah dibangun dan diuji oleh pengembang.
 
+---
 
 ## Teknologi yang Digunakan
 * **Frontend:** HTML5, CSS3 (`css/style.css`, `css/admin.css`), Vanilla JavaScript ES6+ (`js/*.js`)
@@ -91,11 +92,11 @@ Pengembangan aplikasi ini menerapkan kolaborasi antara pengembang (penulis) seba
 1. Salin folder proyek ke dalam direktori `C:\xampp\htdocs\mochi-pet`.
 2. Jalankan layanan **Apache** dan **MySQL** melalui XAMPP Control Panel.
 3. Buka **phpMyAdmin**, buat database baru (misalnya `mochi_pet`), lalu **Import** berkas `database.sql` (dan `database_dummy.sql` jika ingin menggunakan data contoh).
-4. Sesuaikan konfigurasi koneksi database dan nomor WhatsApp klinik pada berkas `config.php`.
+4. Konfigurasi koneksi database dan nomor WhatsApp klinik diatur pada berkas `includes/config.php` (atau buat dari `includes/config.example.php` jika tersedia).
 5. Akses aplikasi melalui browser:
    * **Halaman Pelanggan:** `http://localhost/mochi-pet/`
    * **Halaman Login Admin:** `http://localhost/mochi-pet/admin/login.php`
-   * **Akun Default:** Username `admin` | Password `admin123` *(segera ganti setelah masuk)*.
+   * **Akun Demo Khusus Pengujian:** Gunakan kredensial demo yang tercantum pada halaman etalase BuktiKarya (bukan akun produksi).
 
 ---
 
