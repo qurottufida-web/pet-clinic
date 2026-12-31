@@ -99,6 +99,19 @@ Pengembangan aplikasi ini menerapkan kolaborasi antara pengembang (penulis) seba
    * **Akun Demo Khusus Pengujian:** Gunakan kredensial demo yang tercantum pada halaman etalase BuktiKarya (bukan akun produksi).
 
 ---
+## Masalah
+Pemesanan janji temu di klinik hewan yang masih dilakukan secara manual lewat telepon atau pesan WhatsApp berulang sering menimbulkan beberapa kendala operasional:
+* **Antrean dan jadwal bentrok:** Pelanggan sulit mengetahui jam kunjungan yang tersedia dan rincian tarif layanan sebelum datang ke klinik.
+* **Pencatatan omset rawan selisih:** Staf klinik harus merekap riwayat layanan dan menghitung pendapatan harian/bulanan secara manual dari catatan pesan atau buku tulis.
+* **Keterlambatan respons konfirmasi:** Saat klinik sedang ramai, telepon sering tidak terangkat dan pesan pelanggan tertumpuk.
+
+---
+
+## Tautan Publik & Bukti Karya
+* **Profil Edusoft / BuktiKarya:** [https://buktikarya.id/contributors/fida-qurottu-aini](https://buktikarya.id/contributors/fida-qurottu-aini)
+* **Demo Aplikasi (Live):** [https://petclinic.ikikgrillsolo.com/](https://petclinic.ikikgrillsolo.com/)
+* **Video 1 — Demo & Tutorial Penggunaan (Etalase):** [https://youtu.be/vFlI6_rdC6E](https://youtu.be/vFlI6_rdC6E)
+* **Video 2 — Pembuktian Teknis Kompetensi WEB-03 (C1–C4):** [https://youtu.be/0HOU81nwV3I](https://youtu.be/0HOU81nwV3I)
 
 ## Dokumentasi & Pengujian
 * [`docs/PEMETAAN_BUKTI_C1-C4.md`](docs/PEMETAAN_BUKTI_C1-C4.md) — Rincian evolusi proyek dari WEB-02 ke WEB-03 dan keputusan teknis.
